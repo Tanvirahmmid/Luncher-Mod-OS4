@@ -2,9 +2,6 @@
 
 # HyperOS 4 Rust Launcher Mod
 
-[![Release](https://img.shields.io/github/v/release/Mods-Center/HyperOS-Rust-Launcher-Mod?style=for-the-badge&label=release&color=0a84ff)](https://github.com/Mods-Center/HyperOS-Rust-Launcher-Mod/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Mods-Center/HyperOS-Rust-Launcher-Mod/total?style=for-the-badge&color=30d158)](https://github.com/Mods-Center/HyperOS-Rust-Launcher-Mod/releases)
-[![Stars](https://img.shields.io/github/stars/Mods-Center/HyperOS-Rust-Launcher-Mod?style=for-the-badge&color=ffd60a)](https://github.com/Mods-Center/HyperOS-Rust-Launcher-Mod/stargazers)
 [![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/kashis_cringey_stuffs)
 
 </div>
@@ -103,7 +100,7 @@ possible; please report them with a log (HyperLauncherExt has a diagnostics page
   Portuguese (Brazil), Russian, Spanish, Turkish, Vietnamese
 - **Home screen backup**: export / import the home screen setup (icons, folders, widgets, pages, drawer) as one file (root)
 - Warns when the Google app is not a privileged system app or not the default assistant (Circle to Search and
-  "Hey Google" need both) and links to the [Google App PrivApp](https://github.com/kakashi-1v1/Google-App-PrivApp) module
+  "Hey Google" need both) and links to the [Google App PrivApp](https://gitlab.com/kakashi1v1/Google-App-PrivApp) module
 - Diagnostics page showing the launcher helper's log
 - No background service: it only runs while you open it (or for a moment when a search app is launched)
 
@@ -115,7 +112,7 @@ possible; please report them with a log (HyperLauncherExt has a diagnostics page
   is found it asks before installing (Vol+ install / Vol- cancel).
 - **HyperOS 3 is not supported.** This launcher needs the HyperOS 4 Flutter engine and Rust runtime; on HyperOS 3
   the module stops and asks before installing. If you want to try it on HyperOS 3 anyway, the experimental
-  [HyperOS 3 Rust Bridge](https://github.com/kakashi-1v1/HyperOS3-Rust-Bridge) adds the missing runtime pieces; read
+  [HyperOS 3 Rust Bridge](https://gitlab.com/kakashi1v1/HyperOS3-Rust-Bridge) adds the missing runtime pieces; read
   its status page first (some HyperOS 4 effects don't work there), and flash the bridge before this module.
 - Magisk, KernelSU or APatch.
 - **Signature verification disabled** (core patch) on stock ROMs. The patched launcher can't carry Xiaomi's
@@ -204,8 +201,8 @@ your own risk; keep a backup and a way to remove modules from recovery or safe m
 
 <div align="center">
 
-Made by **[🅺🅰🆂🅷🅸](https://t.me/kakashi1v1)** · part of **[Mods Center](https://github.com/Mods-Center)**
+Made by **[🅺🅰🆂🅷🅸](https://t.me/kakashi1v1)** · part of **[Mods Center](https://gitlab.com/mods-center)**
 
-[Website](https://modscenter.org) · [Channel](https://t.me/kashis_cringey_stuffs) · [Support group](https://t.me/bootloop_discussion) · [Report a bug](https://github.com/Mods-Center/HyperOS-Rust-Launcher-Mod/issues)
+[Website](https://modscenter.org) · [Channel](https://t.me/kashis_cringey_stuffs) · [Support group](https://t.me/bootloop_discussion) · [Report a bug](https://gitlab.com/mods-center/HyperOS-Rust-Launcher-Mod/-/issues)
 
 </div>
