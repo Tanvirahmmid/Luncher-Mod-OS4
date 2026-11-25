@@ -120,7 +120,7 @@ possible; please report them with a log (HyperLauncherExt has a diagnostics page
 
 ## Install
 
-1. Flash `HyperOS4_RustLauncherMod_vX.Y.zip` from the [releases](../../releases) in Magisk / KernelSU / APatch.
+1. Flash `HyperOS4_RustLauncherMod_vX.Y.zip` from the [releases](https://gitlab.com/mods-center/HyperOS-Rust-Launcher-Mod/-/releases) in Magisk / KernelSU / APatch.
 2. Reboot.
 3. Open **HyperLauncherExt**, change settings, and tap the restart button at the top when it lights up.
 
