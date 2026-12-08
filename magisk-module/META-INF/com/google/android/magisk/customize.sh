@@ -12,12 +12,10 @@ ui_print "        HyperOS 4 Rust Launcher Mod by 🅺🅰🆂🅷🅸"
 ui_print " "
 
 LAUNCHER_PKG="com.miui.home"
+POCO_PKG="com.mi.android.globallauncher"
 OLD_MODULE_ID="miui_launcher_mod"          # dex-launcher mod; it replaces the same APK
 
 # ------------------------------------------------------------------ HyperOS 4 detection
-# Ports often keep the base ROM's version props (e.g. ro.mi.os.version.name=OS3.0 on a HyperOS 4 port), so the
-# props are only one of two signals. The other is what this launcher really needs: the HyperOS 4 Rust runtime
-# (hyos_spawner + the libhyper_os_* libraries it loads libapp_launcher.so with).
 props_say_os4() {
     for p in ro.mi.os.version.name ro.mi.os.version.incremental ro.build.version.incremental ro.system.build.version.incremental; do
         case "$(getprop $p)" in OS4*|OS\ 4*|V4.*) return 0 ;; esac
@@ -27,8 +25,6 @@ props_say_os4() {
     return 1
 }
 
-# Genuine HyperOS 3 also has hyos_spawner and libhyper_os_* (an older runtime), but not libmisqlite3 /
-# librust_maml_sdk, which this launcher links against: requiring them keeps HyperOS 3 from passing as HyperOS 4.
 rust_runtime_present() {
     spawner=""
     for d in /system_ext/bin /system/bin /system/system_ext/bin; do
@@ -46,7 +42,6 @@ rust_runtime_present() {
     return 0
 }
 
-# 0 = Vol+, 1 = Vol-, 2 = no key within $1 seconds
 volume_key() {
     timeout_s=${1:-15}
     start=$(date +%s)
@@ -88,7 +83,7 @@ check_hyperos4() {
     esac
 }
 
-# ------------------------------------------------------------------ install
+# ------------------------------------------------------------------ helpers
 remove_old_module() {
     if [ -d "/data/adb/modules/$OLD_MODULE_ID" ] || [ -d "/data/adb/modules_update/$OLD_MODULE_ID" ]; then
         ui_print "- Old launcher mod ($OLD_MODULE_ID) found: it is removed on reboot (both replace the same launcher)"
@@ -96,16 +91,26 @@ remove_old_module() {
     fi
 }
 
-# Path inside $MODPATH for a file of the system image (/product and /system_ext are mounted through /system).
-module_path() {
+norm_path() {
     case "$1" in
-        /system/*) echo "$MODPATH$1" ;;
-        *) echo "$MODPATH/system$1" ;;
+        /mnt/vendor/mi_ext/product/*) echo "/product/${1#/mnt/vendor/mi_ext/product/}" ;;
+        /mi_ext/product/*)            echo "/product/${1#/mi_ext/product/}" ;;
+        /mi_ext/system_ext/*)         echo "/system_ext/${1#/mi_ext/system_ext/}" ;;
+        /mi_ext/system/*)             echo "/system/${1#/mi_ext/system/}" ;;
+        /system/product/*)            echo "/product/${1#/system/product/}" ;;
+        /system/system_ext/*)         echo "/system_ext/${1#/system/system_ext/}" ;;
+        *)                            echo "$1" ;;
     esac
 }
 
-# pm reads the APK from stdin: system_server may not be allowed to open files under /data/adb (SELinux)
-kashi_pm_install() {   # <apk> -> prints pm output, returns 0 on Success
+module_path() {
+    case "$1" in
+        /system/*) echo "$MODPATH$1" ;;
+        *)         echo "$MODPATH/system$1" ;;
+    esac
+}
+
+kashi_pm_install() {
     _sz=$(stat -c %s "$1" 2>/dev/null)
     [ -n "$_sz" ] || return 1
     _o=$(cat "$1" | pm install -r -S "$_sz" 2>&1)
@@ -113,32 +118,152 @@ kashi_pm_install() {   # <apk> -> prints pm output, returns 0 on Success
     echo "$_o" | grep -q '^Success'
 }
 
-install_launcher() {
-    ui_print "- Locating the system launcher..."
-    pm uninstall-system-updates "$LAUNCHER_PKG" >/dev/null 2>&1
-    app_path=$(pm path "$LAUNCHER_PKG" 2>/dev/null | head -n1 | sed 's/^package://')
-    case "$app_path" in
-        /data/*|"")
-            ui_print "- System copy not reported, using the HyperOS 4 location"
-            app_path="/product/priv-app/MiuiHome/MiuiHome.apk" ;;
+# ------------------------------------------------------------------ POCO detection & replacement
+setup_poco_replacement() {
+    TARGETS_FILE="$MODPATH/poco_targets.conf"
+    : > "$TARGETS_FILE"
+
+    add_target() {
+        grep -qxF "$1" "$TARGETS_FILE" 2>/dev/null || echo "$1" >> "$TARGETS_FILE"
+    }
+
+    ui_print "- POCO Launcher detected — setting up clean POCO -> Xiaomi replacement..."
+
+    # 1. Remove any Play Store / GetApps update in /data/app
+    pm uninstall-system-updates "$POCO_PKG" >/dev/null 2>&1
+
+    # 2. Check pm path (ignore /data/*)
+    pm_poco=$(pm path "$POCO_PKG" 2>/dev/null | head -n1 | sed 's/^package://')
+    case "$pm_poco" in
+        /product/*|/system_ext/*|/system/*|/mi_ext/*)
+            p_norm=$(norm_path "$pm_poco")
+            p_dir=$(dirname "$p_norm")
+            p_apk=$(basename "$p_norm")
+            if [ "$(basename "$p_dir")" = "MiuiHome" ]; then
+                add_target "MIUIHOME_DIR:$p_dir:$p_apk"
+            else
+                add_target "DIR:$p_dir"
+            fi
+            ;;
     esac
+
+    # 3. Check dumpsys package (catches Hidden system packages when /data/app update lingered)
+    for cp_line in $(dumpsys package "$POCO_PKG" 2>/dev/null | grep -E 'codePath=' | sed 's/.*codePath=//' | tr -d '\r'); do
+        case "$cp_line" in
+            /product/*|/system_ext/*|/system/*|/mi_ext/*)
+                p_norm=$(norm_path "$cp_line")
+                if [ -f "$cp_line" ]; then
+                    p_dir=$(dirname "$p_norm")
+                    p_apk=$(basename "$p_norm")
+                else
+                    p_dir="$p_norm"
+                    p_apk=$(ls "$cp_line"/*.apk 2>/dev/null | head -n1)
+                    [ -n "$p_apk" ] && p_apk=$(basename "$p_apk")
+                fi
+                if [ "$(basename "$p_dir")" = "MiuiHome" ]; then
+                    add_target "MIUIHOME_DIR:$p_dir:${p_apk:-MiuiHome.apk}"
+                else
+                    add_target "DIR:$p_dir"
+                fi
+                ;;
+        esac
+    done
+
+    # 4. Scan known POCO launcher directories across partitions
+    for base in /product/priv-app /system_ext/priv-app /system/priv-app /product/app /system_ext/app /mi_ext/product/priv-app; do
+        for name in PocoLauncher MIUIPocoLauncher MiuiGlobalHome PocoHome GlobalLauncher MIUIGlobalLauncher MiuiPocoHome; do
+            if [ -d "$base/$name" ]; then
+                add_target "DIR:$(norm_path "$base/$name")"
+            fi
+        done
+    done
+
+    # 5. Scan for POCO static launcher overlays
+    for odir in /product/overlay /system_ext/overlay /system/overlay /mi_ext/product/overlay; do
+        [ -d "$odir" ] || continue
+        for oapk in "$odir"/*; do
+            [ -f "$oapk" ] || continue
+            case "$(basename "$oapk")" in
+                *[Pp]oco*[Ll]auncher*|[Mm]iui[Pp]oco[Ll]auncher*|*[Gg]lobal[Ll]auncher*[Oo]verlay*)
+                    add_target "OVERLAY:$(norm_path "$oapk")"
+                    ;;
+            esac
+        done
+    done
+
+    if [ -s "$TARGETS_FILE" ]; then
+        ui_print "- POCO targets to replace on boot:"
+        while IFS= read -r line; do
+            ui_print "  * $line"
+        done < "$TARGETS_FILE"
+    fi
+
+    # 6. Keep native ROM MiuiHomeLauncherResOverlay.apk if present; else install minimal fallback
+    stock_home_overlay=""
+    for cand in \
+        /product/overlay/MiuiHomeLauncherResOverlay.apk \
+        /system_ext/overlay/MiuiHomeLauncherResOverlay.apk \
+        /mi_ext/product/overlay/MiuiHomeLauncherResOverlay.apk; do
+        if [ -f "$cand" ]; then
+            stock_home_overlay="$cand"
+            break
+        fi
+    done
+
+    if [ -n "$stock_home_overlay" ]; then
+        ui_print "- Native Xiaomi overlay found ($stock_home_overlay) — activating via ro.miui.product.home"
+    elif [ -f "$MODPATH/files/KashiMiuiHomeOverlay.apk" ]; then
+        ui_print "- Installing fallback KashiMiuiHomeOverlay.apk"
+        mkdir -p "$MODPATH/system/product/overlay"
+        cp -f "$MODPATH/files/KashiMiuiHomeOverlay.apk" "$MODPATH/system/product/overlay/KashiMiuiHomeOverlay.apk"
+    fi
+
+    echo "1" > "$MODPATH/.poco_mode"
+}
+
+install_launcher() {
+    is_poco=0
+    if pm path "$POCO_PKG" >/dev/null 2>&1; then
+        is_poco=1
+    elif [ "$(getprop ro.miui.product.home)" = "$POCO_PKG" ]; then
+        is_poco=1
+    elif [ "$(getprop ro.product.brand)" = "POCO" ] && ! pm path "$LAUNCHER_PKG" >/dev/null 2>&1; then
+        is_poco=1
+    fi
+
+    if [ "$is_poco" = "1" ]; then
+        setup_poco_replacement
+        app_path="/product/priv-app/MiuiHome/MiuiHome.apk"
+    else
+        ui_print "- Locating the system launcher..."
+        pm uninstall-system-updates "$LAUNCHER_PKG" >/dev/null 2>&1
+        app_path=$(pm path "$LAUNCHER_PKG" 2>/dev/null | head -n1 | sed 's/^package://')
+        case "$app_path" in
+            /data/*|"")
+                ui_print "- System copy not reported, using the HyperOS 4 location"
+                app_path="/product/priv-app/MiuiHome/MiuiHome.apk" ;;
+            *)
+                app_path=$(norm_path "$app_path") ;;
+        esac
+    fi
+
     ui_print "  $app_path"
     target=$(module_path "$app_path")
     rm -rf "$MODPATH/system/product/priv-app/MiuiHome"
     mkdir -p "$(dirname "$target")"
-    ui_print "- Copying the patched launcher..."
+    ui_print "- Copying the patched launcher (8.01.03.330)..."
     cp -f "$MODPATH/files/MiuiHome.apk" "$target"
     is_valid "$target" || abort "! Copying the launcher failed"
-    # Also try a direct update (works when signature verification is disabled); stay silent when it fails,
-    # the module copy is applied on reboot either way.
-    if kashi_pm_install "$MODPATH/files/MiuiHome.apk" >/dev/null 2>&1; then
-        ui_print "- Launcher also updated directly"
+
+    # Direct update only on non-POCO devices where com.miui.home is already a system app
+    # (on POCO, pm install would install com.miui.home into /data/app as a non-privileged user app)
+    if [ "$is_poco" = "0" ]; then
+        if kashi_pm_install "$MODPATH/files/MiuiHome.apk" >/dev/null 2>&1; then
+            ui_print "- Launcher also updated directly"
+        fi
     fi
 }
 
-# HyperLauncherExt is installed as a normal app (pm install), not as a mounted system app: mounting fails on some
-# root setups (no app at all, or an icon-less leftover). With root it does everything; the module's boot script
-# reinstalls it if it goes missing.
 install_ext() {
     ext_pkg="com.miui.home.kashi.ext"
     apk="$MODPATH/files/HyperLauncherExt.apk"
@@ -161,20 +286,23 @@ install_ext() {
         ui_print "  ! it is retried after the reboot, or install files/HyperLauncherExt.apk from the zip by hand"
     fi
     cp -f "$apk" "$MODPATH/kashi_ext.apk"
-    # boot script (reinstall when missing or older) + uninstall script (removes the ext with the module)
-    for f in service.sh uninstall.sh kashi_mount_check.sh; do
+    for f in post-fs-data.sh service.sh uninstall.sh kashi_mount_check.sh; do
         unzip -qjo "$ZIPFILE" "META-INF/com/google/android/magisk/$f" -d "$MODPATH" >/dev/null 2>&1
     done
     ver=$(dumpsys package "$ext_pkg" 2>/dev/null | grep -m1 'versionCode=' | sed 's/.*versionCode=\([0-9]*\).*/\1/')
     [ -n "$ver" ] && echo "$ver" > "$MODPATH/kashi_ext.ver"
-    chmod 0755 "$MODPATH/service.sh"
-    chmod 0755 "$MODPATH/uninstall.sh"
+    chmod 0755 "$MODPATH/post-fs-data.sh" "$MODPATH/service.sh" "$MODPATH/uninstall.sh" 2>/dev/null
 }
 
 clean_environment() {
-    ui_print "- Cleaning launcher package cache..."
+    ui_print "- Cleaning launcher & POCO package cache..."
     for f in /data/system/package_cache/*/*; do
-        case "$f" in *[Hh]ome*|*kashi*) rm -f "$f" ;; esac
+        [ -e "$f" ] || continue
+        case "$(basename "$f")" in
+            *[Hh]ome*|*[Pp]oco*|*[Ll]auncher*|*globallauncher*|*kashi*)
+                rm -rf "$f" 2>/dev/null
+                ;;
+        esac
     done
     ui_print "- Fixing contexts..."
     set_context /system "$MODPATH/system"
@@ -190,7 +318,7 @@ ui_print "
     ------------------------------------------
                        READ!
       Signature verification must be disabled
-      on stock ROMs, otherwise
+      on stock ROMs (including POCO), otherwise
       the launcher will not load.
     ------------------------------------------
 "

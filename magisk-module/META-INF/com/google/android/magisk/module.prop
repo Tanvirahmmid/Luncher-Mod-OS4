@@ -1,6 +1,6 @@
 id=hyperos_rust_launcher_mod
 name=HyperOS 4 Launcher Mod (Rust/Flutter)
-version=v1.4
-versionCode=5
+version=v1.5
+versionCode=6
 author=🅺🅰🆂🅷🅸
-description=Patched HyperOS 4 launcher (native Dock, soft glass, search app, icons, widgets, recents) + HyperLauncherExt settings app. Telegram: https://t.me/kashis_cringey_stuffs
+description=Patched HyperOS 4 launcher (8.01.03.330, native Dock, soft glass, search app, icons, widgets, recents, POCO support) + HyperLauncherExt. Telegram: https://t.me/kashis_cringey_stuffs

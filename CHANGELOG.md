@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.5
+
+2026-12-08
+
+- Based on Xiaomi's new HyperOS 4 Rust launcher `RELEASE-8.01.03.330-261102-11241730-R` (`801030330`); all v1.4 features carried over
+- Includes HyperLauncherExt 4.4
+- Full POCO Launcher (`com.mi.android.globallauncher`) -> Xiaomi System Launcher (`com.miui.home`) replacement support built-in:
+  - Early-boot `post-fs-data.sh` flips `ro.miui.product.home=com.miui.home` before `zygote`/`OverlayManagerService` start and cleanly whiteouts POCO Launcher dirs (`oat`/`lib` safe) and POCO overlays
+  - Detects POCO Launcher even when Play Store / GetApps `/data/app` updates exist
+  - Uses native ROM `MiuiHomeLauncherResOverlay.apk` when present, with minimal fallback `KashiMiuiHomeOverlay.apk` when missing
+  - Partition-matched `privapp-permissions` for `8.01.03.330` across `/product`, `/system_ext`, and `/system`
+  - Post-boot `service.sh` reconciliation for `android.app.role.HOME`, default home activity, and clean rollback on uninstall
+
 ## v1.4
 
 2026-11-15
