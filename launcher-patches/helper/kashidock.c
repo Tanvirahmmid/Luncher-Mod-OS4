@@ -290,7 +290,7 @@ static int read_settings(uintptr_t launcher, const int32_t defaults[F_COUNT], in
     if (!resolver) return 0;
     for (int i = 0; i < F_COUNT; ++i) {
         const uint64_t r = settings_system_get_i32(resolver, kKeys[i], strlen(kKeys[i]));
-        v[i] = (r & 1) ? defaults[i] : (int32_t)(r >> 32);
+        v[i] = (r & 1) ? (i == F_MINUS ? 1 : defaults[i]) : (int32_t)(r >> 32);
     }
     if (settings_secure_get_i32) {
         const uint64_t r = settings_secure_get_i32(resolver, "display_density_forced", 22);

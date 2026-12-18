@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen title="@string/m_animations" summary="@string/m_animations_page_sum">
 
-    <PreferenceCategory title="@string/m_anim_launch">
+    <Preference action="anim_preview" title="@string/m_anim_preview"
+        summary="@string/m_anim_preview_sum" />
+
+    <PreferenceCategory title="@string/m_anim_launch" expanded="true">
         <SwitchPreference key="kashi_anim_enable" title="@string/m_anim_enable"
             summary="@string/m_anim_enable_sum" defaultValue="false" />
-        <Preference action="anim_preview" title="@string/m_anim_preview"
-            summary="@string/m_anim_preview_sum" />
         <Preference action="anim_preset" title="@string/m_anim_preset"
             summary="@string/m_anim_preset_sum" dependency="kashi_anim_enable" />
+        <Preference action="anim_save_preset" title="@string/m_anim_save_preset"
+            summary="@string/m_anim_save_preset_sum" dependency="kashi_anim_enable" />
     </PreferenceCategory>
 
     <PreferenceCategory title="@string/m_anim_spring" dependency="kashi_anim_enable">

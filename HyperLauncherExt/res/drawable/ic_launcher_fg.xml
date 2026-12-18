@@ -4,27 +4,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Launcher grid + slider motif -->
+    <!-- Clean centered 2x2 HyperOS tile grid + bottom-right gear/tune accent -->
     <path
         android:fillColor="#FFFFFF"
-        android:fillAlpha="0.95"
-        android:pathData="M31,31h18a4,4 0,0 1,4 4v18a4,4 0,0 1,-4 4H31a4,4 0,0 1,-4 -4V35a4,4 0,0 1,4 -4z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.72"
-        android:pathData="M59,31h18a4,4 0,0 1,4 4v18a4,4 0,0 1,-4 4H59a4,4 0,0 1,-4 -4V35a4,4 0,0 1,4 -4z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.72"
-        android:pathData="M31,59h18a4,4 0,0 1,4 4v18a4,4 0,0 1,-4 4H31a4,4 0,0 1,-4 -4V63a4,4 0,0 1,4 -4z" />
-    <!-- Slider/tune pill in bottom-right -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M55,67h26a3,3 0,0 1,0 6H55a3,3 0,0 1,0 -6z" />
+        android:pathData="M34,30h15a5,5 0,0 1,5 5v15a5,5 0,0 1,-5 5H34a5,5 0,0 1,-5 -5V35a5,5 0,0 1,5 -5z" />
     <path
         android:fillColor="#BAE6FD"
-        android:pathData="M68,62a8,8 0,1 0,0 16a8,8 0,1 0,0 -16z" />
+        android:pathData="M60,30h14a5,5 0,0 1,5 5v15a5,5 0,0 1,-5 5H60a5,5 0,0 1,-5 -5V35a5,5 0,0 1,5 -5z" />
+    <path
+        android:fillColor="#BAE6FD"
+        android:pathData="M34,57h15a5,5 0,0 1,5 5v12a5,5 0,0 1,-5 5H34a5,5 0,0 1,-5 -5V62a5,5 0,0 1,5 -5z" />
+    <!-- Precision gear ring in bottom-right -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M68,65.5a4.5,4.5 0,1 0,0 9a4.5,4.5 0,1 0,0 -9z" />
+        android:pathData="M67,56c1.1,0 2,0.9 2,2v1.2c0.8,0.2 1.6,0.5 2.3,1l0.9,-0.9c0.8,-0.8 2,-0.8 2.8,0c0.8,0.8 0.8,2 0,2.8l-0.9,0.9c0.4,0.7 0.8,1.5 1,2.3H76c1.1,0 2,0.9 2,2s-0.9,2 -2,2h-1.2c-0.2,0.8 -0.5,1.6 -1,2.3l0.9,0.9c0.8,0.8 0.8,2 0,2.8c-0.8,0.8 -2,0.8 -2.8,0l-0.9,-0.9c-0.7,0.4 -1.5,0.8 -2.3,1V78c0,1.1 -0.9,2 -2,2s-2,-0.9 -2,-2v-1.2c-0.8,-0.2 -1.6,-0.5 -2.3,-1l-0.9,0.9c-0.8,0.8 -2,0.8 -2.8,0c-0.8,-0.8 -0.8,-2 0,-2.8l0.9,-0.9c-0.4,-0.7 -0.8,-1.5 -1,-2.3H58c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2h1.2c0.2,-0.8 0.5,-1.6 1,-2.3l-0.9,-0.9c-0.8,-0.8 -0.8,-2 0,-2.8c0.8,-0.8 2,-0.8 2.8,0l0.9,0.9c0.7,-0.4 1.5,-0.8 2.3,-1V58C65,56.9 65.9,56 67,56zM67,63.5a4.5,4.5 0,1 0,0 9a4.5,4.5 0,1 0,0 -9z" />
 </vector>

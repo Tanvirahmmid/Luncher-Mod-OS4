@@ -8,17 +8,18 @@
     <Preference title="@string/m_animations" summary="@string/m_animations_page_sum" icon="anim" page="prefs_animations" />
     <Preference title="@string/m_performance" summary="@string/m_performance_page_sum" icon="perf" page="prefs_performance" />
 
-    <PreferenceCategory title="@string/m_about">
-        <Preference action="version" title="Launcher Setting" summary="@string/m_settings_for_the_patched_sum" />
-        <Preference title="Modified by ELECTRO" summary="@string/m_electro_sum" />
+    <PreferenceCategory title="@string/m_about" expanded="true">
+        <Preference action="version" title="Luncher-Mod-OS4" summary="@string/m_about_mod_sum" />
+        <Preference title="ELECTRO" summary="github.com/Tanvirahmmid" url="https://github.com/Tanvirahmmid" />
+        <Preference title="GitHub Repository" summary="github.com/Tanvirahmmid/Luncher-Mod-OS4"
+            url="https://github.com/Tanvirahmmid/Luncher-Mod-OS4" />
     </PreferenceCategory>
 
-    <PreferenceCategory title="@string/m_credits">
+    <PreferenceCategory title="@string/m_credits" expanded="true">
         <Preference title="🅺🅰🆂🅷🅸" url="https://t.me/kakashi1v1"
             summary="@string/m_kashi_credit_sum" />
         <Preference title="HyperChanger" url="https://github.com/ColdP/HyperChanger"
             summary="@string/m_by_coldp_reference_and_sum" />
     </PreferenceCategory>
 
-    <Preference action="diagnostics" title="@string/m_diagnostics" summary="@string/m_helper_log_and_settings_sum" icon="diag" />
 </PreferenceScreen>

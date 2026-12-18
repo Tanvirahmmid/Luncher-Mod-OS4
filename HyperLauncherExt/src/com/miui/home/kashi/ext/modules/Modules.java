@@ -28,6 +28,7 @@ public final class Modules {
         ACTIONS.put("home_import", HomeBackupModule.IMPORT);
         ACTIONS.put("anim_preview", AnimationModule.PREVIEW);
         ACTIONS.put("anim_preset", AnimationModule.PRESET);
+        ACTIONS.put("anim_save_preset", AnimationModule.SAVE_PRESET);
         ACTIONS.put("anim_reset", AnimationModule.RESET);
         ACTIONS.put("diagnostics", new AboutModule.Diagnostics());
         ACTIONS.put("version", new AboutModule.Version());

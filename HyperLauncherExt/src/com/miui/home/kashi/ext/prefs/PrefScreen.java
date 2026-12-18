@@ -94,7 +94,8 @@ public final class PrefScreen {
         for (PrefItem child : screen.children) {
             if ("PreferenceCategory".equals(child.tag)) {
                 loose = null;
-                LinearLayout card = ui.group(page, child.attr("title"));
+                boolean collapsed = "true".equals(child.attr("collapsed"));
+                LinearLayout card = ui.group(page, child.attr("title"), collapsed);
                 View caption = captionOf(page, card);
                 for (PrefItem row : child.children) renderRow(row, card);
                 dependOn(child.attr("dependency"), card, caption);
@@ -108,7 +109,7 @@ public final class PrefScreen {
 
     private View captionOf(LinearLayout page, View card) {
         int i = page.indexOfChild(card);
-        return i > 0 && page.getChildAt(i - 1) instanceof TextView ? page.getChildAt(i - 1) : null;
+        return i > 0 ? page.getChildAt(i - 1) : null;
     }
 
     private void renderRow(PrefItem it, LinearLayout card) {
@@ -153,7 +154,11 @@ public final class PrefScreen {
                     Ui.Slider s = sliders.get(k.trim());
                     store.put(k.trim(), value && s != null ? sliderValue(s, k.trim()) : 0);
                 }
-            } else store.put(key, value ? on : off);
+            } else {
+                store.put(key, value ? on : off);
+                com.miui.home.kashi.ext.modules.AnimationModule.onSettingChanged(host, key);
+                refreshValues();
+            }
             switchStates.put(controls != null ? "@" + controls : key, value);
             applyDependency(controls != null ? "@" + controls : key);
             host.markDirty();
@@ -178,7 +183,12 @@ public final class PrefScreen {
         int stored = store.get(key, def);
         // a virtual switch stores 0 while off: show the default instead of 0 in that case
         if (stored == 0 && it.attr("dependency") != null && it.attr("dependency").startsWith("@")) stored = def;
-        Ui.Slider s = ui.sliderRow(card, it.title(), min, max, stored, def, unit, v -> { store.put(key, sliderValueFor(key, v)); host.markDirty(); });
+        Ui.Slider s = ui.sliderRow(card, it.title(), min, max, stored, def, unit, v -> {
+            store.put(key, sliderValueFor(key, v));
+            com.miui.home.kashi.ext.modules.AnimationModule.onSettingChanged(host, key);
+            refreshValues();
+            host.markDirty();
+        });
         if ("signed".equals(it.attr("format"))) {
             s.format = v -> (v > 0 ? "+" : "") + v + unit;
             s.onChange.accept(s.value);
@@ -254,6 +264,9 @@ public final class PrefScreen {
         if (views == null) return;
         Boolean on = switchStates.get(key);
         boolean visible = on != null ? on : store.get(key, 0) != 0;
-        for (View v : views) Ui.hide(v, !visible);
+        for (View v : views) {
+            if (visible && "collapsed".equals(v.getTag())) continue;
+            Ui.hide(v, !visible);
+        }
     }
 }

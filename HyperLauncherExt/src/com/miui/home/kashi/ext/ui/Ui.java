@@ -86,18 +86,44 @@ public final class Ui {
         return t;
     }
 
-    /** A titled group: Monet-tinted section caption + 22dp rounded card. Children go into the returned card. */
+    /** A titled group: Monet-tinted collapsible header + 22dp rounded card. Children go into the returned card. */
     public LinearLayout group(LinearLayout page, String title) {
-        if (title != null) {
-            TextView t = label(title, 13, section, true);
-            t.setPadding(dp(26), dp(18), dp(26), dp(8));
-            page.addView(t);
-        }
+        return group(page, title, title != null);
+    }
+
+    public LinearLayout group(LinearLayout page, String title, boolean startCollapsed) {
         LinearLayout c = new LinearLayout(ctx);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setBackground(round(card, 22));
         c.setClipToOutline(true);
         c.setLayoutTransition(new LayoutTransition());
+        if (title != null) {
+            LinearLayout hdr = new LinearLayout(ctx);
+            hdr.setOrientation(LinearLayout.HORIZONTAL);
+            hdr.setGravity(Gravity.CENTER_VERTICAL);
+            hdr.setPadding(dp(26), dp(14), dp(22), dp(8));
+            hdr.setBackground(new RippleDrawable(ColorStateList.valueOf(pressed), null, new ColorDrawable(Color.WHITE)));
+            TextView t = label(title, 13, section, true);
+            hdr.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+            Chevron ch = new Chevron(this, false);
+            ch.setRotation(startCollapsed ? 0f : 90f);
+            hdr.addView(ch, new LinearLayout.LayoutParams(dp(12), dp(12)));
+            if (startCollapsed) {
+                c.setVisibility(View.GONE);
+                c.setTag("collapsed");
+            }
+            hdr.setOnClickListener(v -> {
+                boolean show = c.getVisibility() != View.VISIBLE;
+                c.setTag(show ? null : "collapsed");
+                c.setVisibility(show ? View.VISIBLE : View.GONE);
+                if (show) {
+                    c.setAlpha(0f);
+                    c.animate().alpha(1f).setDuration(220).setInterpolator(EASE).start();
+                }
+                ch.animate().rotation(show ? 90f : 0f).setDuration(220).setInterpolator(EASE).start();
+            });
+            page.addView(hdr, new LinearLayout.LayoutParams(-1, -2));
+        }
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(dp(14), title == null ? dp(12) : 0, dp(14), 0);
         page.addView(c, lp);

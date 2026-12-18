@@ -26,7 +26,7 @@
     <PreferenceCategory title="@string/m_minus_screen">
         <DropDownPreference key="kashi_minus_screen" title="@string/m_minus_screen_app"
             summary="@string/m_minus_screen_sum"
-            entries="@string/m_minus_screen_entries" entryValues="0|1|2" defaultValue="0" />
+            entries="@string/m_minus_screen_entries" entryValues="0|1|2" defaultValue="1" />
     </PreferenceCategory>
 
     <PreferenceCategory title="@string/m_soft_glass">

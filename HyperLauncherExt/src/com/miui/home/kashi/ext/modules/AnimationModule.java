@@ -11,13 +11,20 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.LinearInterpolator;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 import com.miui.home.kashi.ext.L;
 import com.miui.home.kashi.ext.prefs.Host;
@@ -49,31 +56,129 @@ public final class AnimationModule {
         @Override public void run(Host host, PrefItem item) { showPreview(host); }
     };
 
+    private static final String PREF_CUSTOM = "anim_presets";
+    private static final String KEY_ACTIVE_NAME = "anim_preset_name";
+    private static final String[] ANIM_VALUE_KEYS = {
+            "kashi_anim_sys_spring", "kashi_anim_damping", "kashi_anim_response",
+            "kashi_anim_velocity", "kashi_anim_max_dur", "kashi_anim_tilt_on",
+            "kashi_anim_tilt_deg", "kashi_anim_tilt_power", "kashi_anim_corner_scale",
+            "kashi_anim_bounce", "kashi_anim_speed"
+    };
+
+    public static void onSettingChanged(Host host, String key) {
+        if (key != null && key.startsWith("kashi_anim_") && !"kashi_anim_enable".equals(key)) {
+            host.activity().getSharedPreferences("app", Context.MODE_PRIVATE)
+                    .edit().putString(KEY_ACTIVE_NAME, L.s(host.activity(), "anim_preset_custom")).apply();
+        }
+    }
+
     public static final Action PRESET = new Action() {
-        @Override public String value(Host host, PrefItem item) { return null; }
+        @Override public String value(Host host, PrefItem item) {
+            Context c = host.activity();
+            String cur = c.getSharedPreferences("app", Context.MODE_PRIVATE).getString(KEY_ACTIVE_NAME, null);
+            return cur != null ? cur : L.s(c, "anim_preset_ios26");
+        }
+
         @Override public void run(Host host, PrefItem item) {
             Context c = host.activity();
-            String[] names = new String[PRESET_KEYS.length];
-            for (int i = 0; i < PRESET_KEYS.length; i++) names[i] = L.s(c, PRESET_KEYS[i]);
-            host.ui().sheet(L.s(c, "m_anim_preset"), names, null, null, -1, idx -> {
-                int[] p = PRESETS[idx];
+            String active = value(host, item);
+            List<String> names = new ArrayList<>();
+            List<int[]> vals = new ArrayList<>();
+            for (int i = 0; i < PRESET_KEYS.length; i++) {
+                names.add(L.s(c, PRESET_KEYS[i]));
+                vals.add(PRESETS[i]);
+            }
+            android.content.SharedPreferences cp = c.getSharedPreferences(PREF_CUSTOM, Context.MODE_PRIVATE);
+            List<String> customNames = new ArrayList<>(cp.getAll().keySet());
+            Collections.sort(customNames, String::compareToIgnoreCase);
+            for (String cn : customNames) {
+                int[] parsed = parsePreset(cp.getString(cn, null));
+                if (parsed != null) { names.add(cn); vals.add(parsed); }
+            }
+            int sel = names.indexOf(active);
+            host.ui().sheet(L.s(c, "m_anim_preset"), names.toArray(new String[0]), null, null, sel, idx -> {
+                int[] p = vals.get(idx);
                 SettingsStore st = host.store();
-                st.put("kashi_anim_sys_spring", p[0]);
-                st.put("kashi_anim_damping", p[1]);
-                st.put("kashi_anim_response", p[2]);
-                st.put("kashi_anim_velocity", p[3]);
-                st.put("kashi_anim_max_dur", p[4]);
-                st.put("kashi_anim_tilt_on", p[5]);
-                st.put("kashi_anim_tilt_deg", p[6]);
-                st.put("kashi_anim_tilt_power", p[7]);
-                st.put("kashi_anim_corner_scale", p[8]);
-                st.put("kashi_anim_bounce", p[9]);
-                st.put("kashi_anim_speed", p[10]);
+                for (int k = 0; k < ANIM_VALUE_KEYS.length; k++) st.put(ANIM_VALUE_KEYS[k], p[k]);
+                c.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString(KEY_ACTIVE_NAME, names.get(idx)).apply();
                 host.markDirty();
                 host.reloadPage();
             }).show();
         }
     };
+
+    public static final Action SAVE_PRESET = new Action() {
+        @Override public String value(Host host, PrefItem item) { return null; }
+        @Override public void run(Host host, PrefItem item) {
+            Context c = host.activity();
+            Ui ui = host.ui();
+            Dialog d = new Dialog(c);
+            d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            LinearLayout root = new LinearLayout(c);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(ui.dp(20), ui.dp(20), ui.dp(20), ui.dp(16));
+            root.setBackground(ui.round(ui.card, 22));
+
+            TextView title = ui.label(L.s(c, "m_anim_save_preset"), 18, ui.text, true);
+            title.setPadding(0, 0, 0, ui.dp(12));
+            root.addView(title);
+
+            EditText et = new EditText(c);
+            et.setHint(L.s(c, "anim_save_hint"));
+            et.setHintTextColor(ui.summary);
+            et.setTextColor(ui.text);
+            et.setInputType(InputType.TYPE_CLASS_TEXT);
+            et.setSingleLine(true);
+            et.setBackground(ui.round(ui.bg, 14));
+            et.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12));
+            root.addView(et, new LinearLayout.LayoutParams(-1, -2));
+
+            LinearLayout btns = new LinearLayout(c);
+            btns.setOrientation(LinearLayout.HORIZONTAL);
+            btns.setGravity(Gravity.END);
+            btns.setPadding(0, ui.dp(16), 0, 0);
+            TextView cancel = ui.label(L.s(c, "cancel"), 15, ui.summary, true);
+            cancel.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
+            cancel.setOnClickListener(v -> d.dismiss());
+            TextView ok = ui.label(L.s(c, "ok"), 15, ui.primary, true);
+            ok.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
+            ok.setOnClickListener(v -> {
+                String name = et.getText().toString().trim();
+                if (name.isEmpty()) return;
+                SettingsStore st = host.store();
+                int[] defs = PRESETS[0];
+                StringBuilder sb = new StringBuilder();
+                for (int k = 0; k < ANIM_VALUE_KEYS.length; k++) {
+                    if (k > 0) sb.append(',');
+                    sb.append(st.get(ANIM_VALUE_KEYS[k], defs[k]));
+                }
+                c.getSharedPreferences(PREF_CUSTOM, Context.MODE_PRIVATE).edit().putString(name, sb.toString()).apply();
+                c.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString(KEY_ACTIVE_NAME, name).apply();
+                d.dismiss();
+                host.toast(L.s(c, "anim_saved", name));
+                host.reloadPage();
+            });
+            btns.addView(cancel);
+            btns.addView(ok);
+            root.addView(btns);
+            d.setContentView(root);
+            Window w = d.getWindow();
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            w.setLayout((int) (c.getResources().getDisplayMetrics().widthPixels * 0.88f), -2);
+            d.show();
+        }
+    };
+
+    private static int[] parsePreset(String csv) {
+        if (csv == null) return null;
+        String[] parts = csv.split(",");
+        if (parts.length != ANIM_VALUE_KEYS.length) return null;
+        int[] out = new int[parts.length];
+        try {
+            for (int i = 0; i < parts.length; i++) out[i] = Integer.parseInt(parts[i].trim());
+            return out;
+        } catch (Exception e) { return null; }
+    }
 
     public static final Action RESET = new Action() {
         @Override public String value(Host host, PrefItem item) { return null; }
@@ -91,6 +196,8 @@ public final class AnimationModule {
             st.put("kashi_anim_corner_scale", 120);
             st.put("kashi_anim_bounce", 35);
             st.put("kashi_anim_speed", 100);
+            host.activity().getSharedPreferences("app", Context.MODE_PRIVATE)
+                    .edit().putString(KEY_ACTIVE_NAME, L.s(host.activity(), "anim_preset_ios26")).apply();
             host.markDirty();
             host.toast(L.s(host.activity(), "params_reset"));
             host.reloadPage();
@@ -137,6 +244,10 @@ public final class AnimationModule {
         float velocity = sys ? 1.00f : Math.max(0.50f, Math.min(2.20f, (st.get("kashi_anim_velocity", 135) / 100f) * (0.85f + 0.40f * bounce)));
         int maxMs = Math.max(180, Math.round(st.get("kashi_anim_max_dur", 460) / speed));
         float maxSec = maxMs / 1000f;
+        boolean tiltOn = st.get("kashi_anim_tilt_on", 1) != 0;
+        int tiltDeg = tiltOn ? st.get("kashi_anim_tilt_deg", 6) : 0;
+        float tiltPower = st.get("kashi_anim_tilt_power", 78) / 100f;
+        float cornerScale = st.get("kashi_anim_corner_scale", 120) / 100f;
 
         Dialog d = new Dialog(c);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -154,14 +265,14 @@ public final class AnimationModule {
         title.setPadding(0, 0, 0, ui.dp(6));
         root.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
-        String info = String.format(java.util.Locale.US, "%.2f · %d ms · %d%%",
-                damping, Math.round(response * 1000), Math.round(velocity * 100));
+        String info = String.format(java.util.Locale.US, "%.2f · %d ms · %d%% · %d° · %d%%",
+                damping, Math.round(response * 1000), Math.round(velocity * 100), tiltDeg, Math.round(cornerScale * 100));
         TextView sub = ui.label(info, 13, ui.summary, false);
         sub.setGravity(Gravity.CENTER);
         sub.setPadding(0, 0, 0, ui.dp(14));
         root.addView(sub, new LinearLayout.LayoutParams(-1, -2));
 
-        CurveView curve = new CurveView(c, ui, damping, response, velocity, maxSec);
+        CurveView curve = new CurveView(c, ui, damping, response, velocity, maxSec, tiltDeg, tiltPower, cornerScale);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, ui.dp(190));
         clp.bottomMargin = ui.dp(14);
         root.addView(curve, clp);
@@ -186,7 +297,7 @@ public final class AnimationModule {
 
     private static final class CurveView extends View {
         private final Ui ui;
-        private final float damping, response, velocity, maxSec;
+        private final float damping, response, velocity, maxSec, tiltDeg, tiltPower, cornerScale;
         private final Paint lineP = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint gridP = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint dotP = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -194,13 +305,17 @@ public final class AnimationModule {
         private ValueAnimator anim;
         private float frac = 1f;
 
-        CurveView(Context c, Ui ui, float damping, float response, float velocity, float maxSec) {
+        CurveView(Context c, Ui ui, float damping, float response, float velocity, float maxSec,
+                  float tiltDeg, float tiltPower, float cornerScale) {
             super(c);
             this.ui = ui;
             this.damping = damping;
             this.response = response;
             this.velocity = velocity;
             this.maxSec = maxSec;
+            this.tiltDeg = tiltDeg;
+            this.tiltPower = tiltPower;
+            this.cornerScale = cornerScale;
             setBackground(ui.round(ui.card, 16));
             lineP.setStyle(Paint.Style.STROKE);
             lineP.setStrokeWidth(ui.dp(3));
@@ -257,12 +372,19 @@ public final class AnimationModule {
             float dy = baseY - curV * (baseY - targetY);
             cv.drawCircle(dx, dy, ui.dp(6), dotP);
 
-            // Mini animated app card on the right
+            // Mini animated app card on the right reflecting scale, cornerScale, and 3D tilt
             float cx = w - pad - rightReserve * 0.5f;
             float cy = h * 0.5f;
             float s = 0.35f + 0.65f * curV;
             float bw = ui.dp(24) * s, bh = ui.dp(34) * s;
-            cv.drawRoundRect(new RectF(cx - bw, cy - bh, cx + bw, cy + bh), ui.dp(8) * s, ui.dp(8) * s, cardP);
+            float u = Math.max(0f, Math.min(1f, curV));
+            float env = (float) Math.sin(Math.PI * Math.pow(u, Math.max(0.2f, tiltPower)));
+            float skew = (tiltDeg / 20f) * 0.14f * env;
+            float cr = Math.min(bw, ui.dp(8) * s * cornerScale);
+            cv.save();
+            cv.skew(0f, -skew);
+            cv.drawRoundRect(new RectF(cx - bw, cy - bh, cx + bw, cy + bh), cr, cr, cardP);
+            cv.restore();
         }
     }
 

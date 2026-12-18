@@ -6,8 +6,6 @@
             summary="@string/m_100_is_the_stock_sum" />
         <SwitchPreference key="kashi_recents_hide_clear" title="@string/m_hide_the_clear_all" defaultValue="false" />
         <SwitchPreference key="kashi_recents_hide_statusbar" title="@string/m_recents_hide_sb" defaultValue="false" />
-        <SwitchPreference key="kashi_recents_hide_title" title="@string/m_recents_hide_title"
-            summary="@string/m_recents_hide_title_sum" defaultValue="false" />
         <SwitchPreference controls="kashi_recents_radius" title="@string/m_recents_custom_radius" />
         <SeekBarPreference key="kashi_recents_radius" title="@string/m_recents_radius" min="1" max="60" defaultValue="0"
             zeroAs="24" unit="dp" dependency="@kashi_recents_radius" />

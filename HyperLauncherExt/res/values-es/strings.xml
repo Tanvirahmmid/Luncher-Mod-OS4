@@ -271,4 +271,10 @@
     <string name="m_anim_speed">Velocidad de animación</string>
     <string name="m_electro_sum">Custom UI, iOS animations, icon shape &amp; per-app icons</string>
     <string name="m_kashi_credit_sum">@kakashi1v1 · original HyperOS 4 Rust Launcher Mod</string>
+    <string name="m_anim_save_preset">Save current as preset</string>
+    <string name="m_anim_save_preset_sum">Save your current spring &amp; tilt tuning to reuse anytime</string>
+    <string name="anim_save_hint">Preset name</string>
+    <string name="anim_saved">Saved preset: %1$s</string>
+    <string name="anim_preset_custom">Custom</string>
+    <string name="m_about_mod_sum">HyperOS 4 Rust Launcher Mod with Monet UI, animations &amp; icon customization</string>
 </resources>
