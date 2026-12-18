@@ -34,7 +34,7 @@ import java.util.Map;
  * PrefScreen) with HyperOS-style transitions, and the Host services modules use. Features live in modules/.
  */
 public class MainActivity extends Activity implements Host {
-    static final String APP_NAME = "HyperLauncherExt";
+    static final String APP_NAME = "Launcher Setting";
     /** HyperOS-like ease-out used for page and sheet motion. */
     static final PathInterpolator EASE = new PathInterpolator(0.25f, 1f, 0.5f, 1f);
 

@@ -30,6 +30,18 @@ struct kashi_rstr { uint8_t tag; uint8_t pad[7]; const char *ptr; size_t len; si
 __attribute__((weak)) extern struct kashi_rstr settings_system_get_string(void *resolver, const char *name, size_t len);
 extern int __system_property_get(const char *name, char *value);
 
+extern void kashi_anim_start(void);
+extern void kashi_anim_update(const int32_t *vals);
+
+enum { ANIM_COUNT = 12 };
+static const char *const kAnimKeys[ANIM_COUNT] = {
+    "kashi_anim_enable", "kashi_anim_sys_spring", "kashi_anim_damping", "kashi_anim_response",
+    "kashi_anim_velocity", "kashi_anim_max_dur", "kashi_anim_tilt_on", "kashi_anim_tilt_deg",
+    "kashi_anim_tilt_power", "kashi_anim_corner_scale", "kashi_anim_bounce", "kashi_anim_speed"
+};
+static const int32_t kAnimDefaults[ANIM_COUNT] = {0, 0, 82, 260, 135, 460, 1, 6, 78, 120, 35, 100};
+static int32_t anim_cur[ANIM_COUNT];
+
 static const char kMagic[16] = "KASHIDOCK2";
 enum { F_ENABLE, F_STYLE, F_RADIUS, F_PADDING, F_HEIGHT, F_QSB, F_WRESIZE, F_PAID, F_STYLES, F_RBLUR, F_HIDECLEAR, F_ICONFX, F_HIDEAPP, F_IOFF, F_DOFF, F_FULLANIM, F_ICONBIG, F_WSRC, F_MINUS, F_RHIDESB, F_RHIDETITLE, F_RRADIUS, F_DBLUR, F_COUNT };
 enum { MAX_FIELDS = 32 };
@@ -114,9 +126,19 @@ static struct page *find_page(void) {
         if (pl >= 10 && !strcmp(path + pl - 10, "/libapp.so")) want = kashi_cfg.data_vaddr;
         else if (pl >= 4 && !strcmp(path + pl - 4, ".apk")) want = kashi_cfg.libapp_off + kashi_cfg.data_vaddr;
         else continue;
-        if (want < off || want - off >= e - s) continue;
-        struct page *p = (struct page *)(uintptr_t)(s + (want - off));
-        if (!memcmp(p->magic, kMagic, sizeof kMagic)) found = p;
+        if (want >= off && want - off < e - s) {
+            struct page *p = (struct page *)(uintptr_t)(s + (want - off));
+            if (!memcmp(p->magic, kMagic, sizeof kMagic)) { found = p; break; }
+        }
+        if (pl >= 4 && !strcmp(path + pl - 4, ".apk")) {
+            for (int64_t d = -0x20000; d <= 0x20000; d += 0x1000) {
+                uint64_t w = (uint64_t)((int64_t)want + d);
+                if (w >= off && w - off < e - s) {
+                    struct page *p = (struct page *)(uintptr_t)(s + (w - off));
+                    if (!memcmp(p->magic, kMagic, sizeof kMagic)) { found = p; break; }
+                }
+            }
+        }
     }
     fclose(maps);
     return found;
@@ -303,6 +325,15 @@ static int read_settings(uintptr_t launcher, const int32_t defaults[F_COUNT], in
     for (int i = 0; i < GLASS_KEYS; ++i) {
         const uint64_t r = settings_system_get_i32(resolver, glass_keys[i], strlen(glass_keys[i]));
         glass_cur[i] = (r & 1) ? glass_def[i] : (int32_t)(r >> 32);
+    }
+    for (int i = 0; i < ANIM_COUNT; ++i) {
+        const uint64_t r = settings_system_get_i32(resolver, kAnimKeys[i], strlen(kAnimKeys[i]));
+        anim_cur[i] = (r & 1) ? kAnimDefaults[i] : (int32_t)(r >> 32);
+    }
+    kashi_anim_update(anim_cur);
+    if (anim_cur[0]) {
+        static int anim_hooked = 0;
+        if (!anim_hooked) { anim_hooked = 1; kashi_anim_start(); }
     }
     content_resolver_delete(resolver);
     return 1;

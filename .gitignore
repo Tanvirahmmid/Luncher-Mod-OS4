@@ -1,3 +1,5 @@
 # APKs are attached to releases, not committed
 magisk-module/files/*.apk
 *.zip
+launcher-patches/helper/*.so
+launcher-patches/helper/stubs/*.so

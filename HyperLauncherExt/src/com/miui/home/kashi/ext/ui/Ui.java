@@ -15,11 +15,13 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.content.res.ColorStateList;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -35,18 +37,34 @@ import java.util.function.IntConsumer;
 public final class Ui {
     public final Context ctx;
     public final boolean dark;
-    public final int bg, card, text, summary, section, primary, track, pressed;
+    public final int bg, card, text, summary, section, primary, primaryContainer, onPrimaryContainer, track, outline, pressed;
 
     public Ui(Context ctx) {
         this.ctx = ctx;
         dark = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        bg = dark ? 0xFF000000 : 0xFFF7F7F7;
-        card = dark ? 0xFF242424 : 0xFFFFFFFF;
-        text = dark ? 0xFFE6E6E6 : 0xFF000000;
-        summary = dark ? 0xFF8C8C8C : 0xFF8C8C8C;
-        section = dark ? 0xFF8C8C8C : 0xFF8C8C8C;
-        primary = dark ? 0xFF277AF7 : 0xFF3482FF;
-        track = dark ? 0xFF3A3A3A : 0xFFE6E6E6;
+        if (Build.VERSION.SDK_INT >= 31) {
+            bg = ctx.getColor(dark ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_50);
+            card = ctx.getColor(dark ? android.R.color.system_neutral1_800 : android.R.color.system_neutral1_10);
+            text = ctx.getColor(dark ? android.R.color.system_neutral1_50 : android.R.color.system_neutral1_900);
+            summary = ctx.getColor(dark ? android.R.color.system_neutral2_300 : android.R.color.system_neutral2_600);
+            primary = ctx.getColor(dark ? android.R.color.system_accent1_300 : android.R.color.system_accent1_600);
+            primaryContainer = ctx.getColor(dark ? android.R.color.system_accent1_700 : android.R.color.system_accent1_100);
+            onPrimaryContainer = ctx.getColor(dark ? android.R.color.system_accent1_100 : android.R.color.system_accent1_900);
+            section = primary;
+            track = ctx.getColor(dark ? android.R.color.system_neutral2_700 : android.R.color.system_neutral2_100);
+            outline = ctx.getColor(dark ? android.R.color.system_neutral2_500 : android.R.color.system_neutral2_400);
+        } else {
+            bg = dark ? 0xFF0E1014 : 0xFFF4F6FA;
+            card = dark ? 0xFF1C1F26 : 0xFFFFFFFF;
+            text = dark ? 0xFFE8EAED : 0xFF1A1C1E;
+            summary = dark ? 0xFF9AA0A6 : 0xFF5F6368;
+            primary = dark ? 0xFF8AB4F8 : 0xFF1A73E8;
+            primaryContainer = dark ? 0xFF1E3A5F : 0xFFD2E3FC;
+            onPrimaryContainer = dark ? 0xFFD2E3FC : 0xFF041E49;
+            section = primary;
+            track = dark ? 0xFF2D313B : 0xFFE3E7EE;
+            outline = dark ? 0xFF5F6368 : 0xFF9AA0A6;
+        }
         pressed = dark ? 0x1FFFFFFF : 0x0F000000;
     }
 
@@ -68,20 +86,20 @@ public final class Ui {
         return t;
     }
 
-    /** A titled group: grey section caption + rounded card. Children go into the returned card. */
+    /** A titled group: Monet-tinted section caption + 22dp rounded card. Children go into the returned card. */
     public LinearLayout group(LinearLayout page, String title) {
         if (title != null) {
-            TextView t = label(title, 13, section, false);
-            t.setPadding(dp(28), dp(18), dp(28), dp(8));
+            TextView t = label(title, 13, section, true);
+            t.setPadding(dp(26), dp(18), dp(26), dp(8));
             page.addView(t);
         }
         LinearLayout c = new LinearLayout(ctx);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(round(card, 16));
+        c.setBackground(round(card, 22));
         c.setClipToOutline(true);
         c.setLayoutTransition(new LayoutTransition());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.setMargins(dp(12), title == null ? dp(12) : 0, dp(12), 0);
+        lp.setMargins(dp(14), title == null ? dp(12) : 0, dp(14), 0);
         page.addView(c, lp);
         return c;
     }
@@ -90,8 +108,8 @@ public final class Ui {
         LinearLayout r = new LinearLayout(ctx);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setMinimumHeight(dp(64));
-        r.setPadding(dp(16), dp(14), dp(16), dp(14));
+        r.setMinimumHeight(dp(66));
+        r.setPadding(dp(18), dp(14), dp(18), dp(14));
         if (click != null) {
             r.setBackground(new RippleDrawable(ColorStateList.valueOf(pressed), null, new ColorDrawable(Color.WHITE)));
             r.setOnClickListener(click);
@@ -136,13 +154,23 @@ public final class Ui {
         LinearLayout r = row(parent, title, sum, v -> tg.toggle());
         tg.setChecked(on, false);
         tg.listener = l;
-        r.addView(tg, new LinearLayout.LayoutParams(dp(49), dp(28)));
+        r.addView(tg, new LinearLayout.LayoutParams(dp(52), dp(30)));
         tg.row = r;
         return tg;
     }
 
     public View arrowRow(LinearLayout parent, String title, String sum, String value, View.OnClickListener click) {
+        return arrowRow(parent, title, sum, value, null, click);
+    }
+
+    public View arrowRow(LinearLayout parent, String title, String sum, String value, String iconKind, View.OnClickListener click) {
         LinearLayout r = row(parent, title, sum, click);
+        if (iconKind != null && !iconKind.isEmpty()) {
+            BadgeIcon badge = new BadgeIcon(this, iconKind);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(40), dp(40));
+            blp.setMarginEnd(dp(14));
+            r.addView(badge, 0, blp);
+        }
         if (value != null) {
             TextView v = label(value, 14, summary, false);
             v.setTag("value");
@@ -220,9 +248,9 @@ public final class Ui {
         head.addView(label(title, 16, text, true), new LinearLayout.LayoutParams(0, -2, 1));
         Glyph reset = new Glyph(this, Glyph.RESET);
         head.addView(reset, new LinearLayout.LayoutParams(dp(32), dp(32)));
-        TextView val = label("", 14, primary, true);
-        val.setPadding(dp(10), dp(6), dp(10), dp(6));
-        val.setBackground(new RippleDrawable(ColorStateList.valueOf(pressed), round(track, 12), null));
+        TextView val = label("", 13, onPrimaryContainer, true);
+        val.setPadding(dp(12), dp(5), dp(12), dp(5));
+        val.setBackground(new RippleDrawable(ColorStateList.valueOf(pressed), round(primaryContainer, 14), null));
         LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-2, -2);
         vlp.leftMargin = dp(4);
         head.addView(val, vlp);
@@ -443,11 +471,23 @@ public final class Ui {
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight();
-            p.setColor(blend(ui.track, ui.primary, Math.max(0f, Math.min(1f, pos))));
+            float t = Math.max(0f, Math.min(1f, pos));
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(blend(ui.track, ui.primary, t));
             c.drawRoundRect(new RectF(0, 0, w, h), h / 2, h / 2, p);
-            float inset = ui.dp(4), d = h - inset * 2;
-            float x = inset + (w - inset * 2 - d) * pos;
-            p.setColor(Color.WHITE);
+            if (t < 0.99f) {
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(ui.dp(1.5f));
+                p.setColor(blend(ui.outline, ui.primary, t));
+                float half = p.getStrokeWidth() / 2f;
+                c.drawRoundRect(new RectF(half, half, w - half, h - half), h / 2, h / 2, p);
+                p.setStyle(Paint.Style.FILL);
+            }
+            float minD = h - ui.dp(12), maxD = h - ui.dp(6);
+            float d = minD + (maxD - minD) * t;
+            float inset = (h - d) / 2f;
+            float x = ui.dp(4) + (w - ui.dp(8) - d) * t;
+            p.setColor(blend(ui.summary, Color.WHITE, t));
             c.drawOval(new RectF(x, inset, x + d, inset + d), p);
         }
 
@@ -468,11 +508,15 @@ public final class Ui {
         public int def = Integer.MIN_VALUE;
         public String unit = "";
         public final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int touchSlop;
+        private float downX, downY;
+        private boolean dragging;
 
         public Slider(Ui ui, int min, int max, int value) {
             super(ui.ctx);
             this.ui = ui; this.min = min; this.max = max;
             this.value = Math.max(min, Math.min(max, value));
+            this.touchSlop = ViewConfiguration.get(ui.ctx).getScaledTouchSlop();
         }
 
         public void set(int v) { value = Math.max(min, Math.min(max, v)); if (onChange != null) onChange.accept(value); invalidate(); }
@@ -485,35 +529,162 @@ public final class Ui {
             if (onDone != null) onDone.accept(value);
         }
 
+        private int valueAt(float x) {
+            float f = Math.max(0, Math.min(1, x / Math.max(1, getWidth())));
+            return Math.round(min + f * (max - min));
+        }
+
         @Override public boolean onTouchEvent(MotionEvent e) {
-            float f = Math.max(0, Math.min(1, e.getX() / Math.max(1, getWidth())));
-            int v = Math.round(min + f * (max - min));
             switch (e.getAction()) {
-                case MotionEvent.ACTION_DOWN: getParent().requestDisallowInterceptTouchEvent(true); // fall through
-                case MotionEvent.ACTION_MOVE:
+                case MotionEvent.ACTION_DOWN:
+                    downX = e.getX();
+                    downY = e.getY();
+                    dragging = false;
+                    return true;
+                case MotionEvent.ACTION_MOVE: {
+                    float dx = Math.abs(e.getX() - downX);
+                    float dy = Math.abs(e.getY() - downY);
+                    if (!dragging) {
+                        if (dy > touchSlop && dy >= dx) return false;
+                        if (dx > touchSlop && dx > dy) {
+                            dragging = true;
+                            getParent().requestDisallowInterceptTouchEvent(true);
+                        } else {
+                            return true;
+                        }
+                    }
+                    int v = valueAt(e.getX());
                     if (v != value) { value = v; if (onChange != null) onChange.accept(v); performHapticFeedback(4); invalidate(); }
                     return true;
+                }
                 case MotionEvent.ACTION_UP:
+                    if (!dragging) {
+                        float dx = Math.abs(e.getX() - downX);
+                        float dy = Math.abs(e.getY() - downY);
+                        if (dx <= touchSlop && dy <= touchSlop) {
+                            int v = valueAt(e.getX());
+                            if (v != value) { value = v; if (onChange != null) onChange.accept(v); performHapticFeedback(4); invalidate(); }
+                            if (onDone != null) onDone.accept(value);
+                        }
+                    } else if (onDone != null) {
+                        onDone.accept(value);
+                    }
+                    dragging = false;
+                    return true;
                 case MotionEvent.ACTION_CANCEL:
-                    if (onDone != null) onDone.accept(value);
+                    if (dragging && onDone != null) onDone.accept(value);
+                    dragging = false;
                     return true;
             }
             return true;
         }
 
         @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), r = h / 2;
-            p.setColor(ui.track);
-            c.drawRoundRect(new RectF(0, 0, w, h), r, r, p);
+            float w = getWidth(), h = getHeight();
+            float trackH = ui.dp(10);
+            float ty = (h - trackH) / 2f;
+            float tr = trackH / 2f;
+            float padX = ui.dp(4);
+            float usable = Math.max(1f, w - padX * 2);
             float f = max == min ? 0 : (value - min) / (float) (max - min);
-            float fw = Math.max(h, w * f);
+            float cx = padX + usable * f;
+            float thumbW = ui.dp(dragging ? 7f : 5.5f);
+            float thumbH = ui.dp(dragging ? 26f : 22f);
+            float halo = ui.dp(3);
+
+            // Inactive track (right of thumb)
+            p.setColor(ui.track);
+            c.drawRoundRect(new RectF(padX, ty, w - padX, ty + trackH), tr, tr, p);
+
+            // Active track (left of thumb)
             p.setColor(ui.primary);
-            c.save();
-            Path clip = new Path();
-            clip.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW);
-            c.clipPath(clip);
-            c.drawRoundRect(new RectF(0, 0, fw, h), r, r, p);
-            c.restore();
+            float activeRight = Math.max(padX + trackH, cx - thumbW / 2f - halo);
+            if (cx > padX + 2) {
+                c.drawRoundRect(new RectF(padX, ty, Math.min(w - padX, activeRight), ty + trackH), tr, tr, p);
+            }
+
+            // Card-colored halo gap around thumb (Material 3 style)
+            p.setColor(ui.card);
+            float hy = (h - thumbH) / 2f;
+            c.drawRoundRect(new RectF(cx - thumbW / 2f - halo, hy - halo, cx + thumbW / 2f + halo, hy + thumbH + halo),
+                    (thumbW + halo * 2) / 2f, (thumbW + halo * 2) / 2f, p);
+
+            // Thumb pill
+            p.setColor(ui.primary);
+            c.drawRoundRect(new RectF(cx - thumbW / 2f, hy, cx + thumbW / 2f, hy + thumbH), thumbW / 2f, thumbW / 2f, p);
+        }
+    }
+
+    /** Monet-tinted 40dp squircle badge with a crisp vector glyph for main category rows. */
+    public static final class BadgeIcon extends View {
+        private final Ui ui;
+        private final String kind;
+        private final Paint bgP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint fgP = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        public BadgeIcon(Ui ui, String kind) {
+            super(ui.ctx);
+            this.ui = ui;
+            this.kind = kind;
+            bgP.setColor(ui.primaryContainer);
+            fgP.setColor(ui.onPrimaryContainer);
+            fgP.setStyle(Paint.Style.STROKE);
+            fgP.setStrokeWidth(ui.dp(1.9f));
+            fgP.setStrokeCap(Paint.Cap.ROUND);
+            fgP.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            c.drawRoundRect(new RectF(0, 0, w, h), ui.dp(13), ui.dp(13), bgP);
+            float cx = w / 2f, cy = h / 2f, u = ui.dp(1);
+            switch (kind) {
+                case "dock":
+                    c.drawRoundRect(new RectF(cx - 8*u, cy - 6*u, cx + 8*u, cy + 6*u), 2.5f*u, 2.5f*u, fgP);
+                    c.drawRoundRect(new RectF(cx - 5.5f*u, cy + 1.5f*u, cx + 5.5f*u, cy + 4*u), 1.2f*u, 1.2f*u, fgP);
+                    break;
+                case "home":
+                    Path hp = new Path();
+                    hp.moveTo(cx - 7.5f*u, cy - 0.5f*u);
+                    hp.lineTo(cx, cy - 7*u);
+                    hp.lineTo(cx + 7.5f*u, cy - 0.5f*u);
+                    hp.moveTo(cx - 5.5f*u, cy + 1*u);
+                    hp.lineTo(cx - 5.5f*u, cy + 6.5f*u);
+                    hp.lineTo(cx + 5.5f*u, cy + 6.5f*u);
+                    hp.lineTo(cx + 5.5f*u, cy + 1*u);
+                    c.drawPath(hp, fgP);
+                    break;
+                case "icons":
+                    c.drawRoundRect(new RectF(cx - 7*u, cy - 7*u, cx - 1*u, cy - 1*u), 1.5f*u, 1.5f*u, fgP);
+                    c.drawRoundRect(new RectF(cx + 1*u, cy - 7*u, cx + 7*u, cy - 1*u), 1.5f*u, 1.5f*u, fgP);
+                    c.drawRoundRect(new RectF(cx - 7*u, cy + 1*u, cx - 1*u, cy + 7*u), 1.5f*u, 1.5f*u, fgP);
+                    c.drawCircle(cx + 4*u, cy + 4*u, 3*u, fgP);
+                    break;
+                case "recents":
+                    c.drawRoundRect(new RectF(cx - 6*u, cy - 5*u, cx + 4*u, cy + 7*u), 2*u, 2*u, fgP);
+                    Path rp = new Path();
+                    rp.moveTo(cx - 2*u, cy - 7.5f*u);
+                    rp.lineTo(cx + 6.5f*u, cy - 7.5f*u);
+                    rp.lineTo(cx + 6.5f*u, cy + 3*u);
+                    c.drawPath(rp, fgP);
+                    break;
+                case "anim":
+                    Path ap = new Path();
+                    ap.moveTo(cx - 7*u, cy + 5*u);
+                    ap.cubicTo(cx - 2*u, cy + 5*u, cx - 1*u, cy - 6*u, cx + 3*u, cy - 5*u);
+                    ap.cubicTo(cx + 5.5f*u, cy - 4*u, cx + 5.5f*u, cy + 1*u, cx + 7.5f*u, cy - 1*u);
+                    c.drawPath(ap, fgP);
+                    break;
+                case "perf":
+                    c.drawArc(new RectF(cx - 7.5f*u, cy - 6*u, cx + 7.5f*u, cy + 9*u), 195, 150, false, fgP);
+                    c.drawLine(cx, cy + 3*u, cx + 4*u, cy - 3*u, fgP);
+                    break;
+                default:
+                    c.drawCircle(cx, cy, 6.5f*u, fgP);
+                    c.drawLine(cx, cy - 3*u, cx, cy + 0.5f*u, fgP);
+                    c.drawPoint(cx, cy + 3.2f*u, fgP);
+                    break;
+            }
         }
     }
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen title="@string/m_performance" summary="@string/m_performance_page_sum">
+
+    <PreferenceCategory title="@string/m_performance">
+        <SwitchPreference key="kashi_full_anim" title="@string/m_full_animations_on_every"
+            summary="@string/m_ignore_lite_and_low_sum" defaultValue="true" />
+        <SwitchPreference key="kashi_drawer_blur" title="@string/m_drawer_blur"
+            summary="@string/m_drawer_blur_sum" defaultValue="true" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -215,7 +215,7 @@ public final class PrefScreen {
         else if (action != null) click = v -> action.run(host, it);
         else if (url != null) click = v -> Modules.openUrl(host, url);
         else if (it.attr("component") != null) click = v -> Modules.openComponent(host, it.attr("component"), it.attr("intentAction"));
-        row[0] = ui.arrowRow(card, it.title(), it.summary(), value, click);
+        row[0] = ui.arrowRow(card, it.title(), it.summary(), value, it.attr("icon"), click);
         if (action != null) valueRefresh.put(row[0], () -> Ui.setValue(row[0], action.value(host, it)));
         dependOn(it.attr("dependency"), row[0], null);
     }

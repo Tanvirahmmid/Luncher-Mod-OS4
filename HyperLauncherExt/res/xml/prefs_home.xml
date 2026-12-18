@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen title="@string/m_home_screen" summary="@string/m_home_page_sum">
+
+    <PreferenceCategory title="@string/m_home_screen">
+        <SwitchPreference key="kashi_hide_any_app" title="@string/m_hide_any_app"
+            summary="@string/m_lists_every_app_on_sum" defaultValue="true" />
+        <Preference title="@string/m_hide_apps" summary="@string/m_choose_which_app_icons_sum"
+            component="com.miui.home/com.miui.home.settings.AllHideAppActivity" dependency="kashi_hide_any_app" />
+        <Preference title="@string/m_hidden_apps_system" summary="@string/m_hidden_apps_system_sum" requires="component"
+            component="com.miui.securitycenter/com.miui.privacyapps.ui.PrivacyAppsManageActivity" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_search_bar">
+        <Preference action="search_app" title="@string/m_search_app"
+            summary="@string/m_opened_by_the_search_sum" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_widgets">
+        <SwitchPreference key="kashi_widget_resize" title="@string/m_free_widget_resizing"
+            summary="@string/m_every_app_widget_can_sum" defaultValue="true" />
+        <DropDownPreference key="kashi_widget_source" title="@string/m_widget_picker_app_vault"
+            summary="@string/m_which_app_vault_the_sum"
+            entries="@string/m_auto_rom_miui_app_list" entryValues="0|1|2" defaultValue="0" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_minus_screen">
+        <DropDownPreference key="kashi_minus_screen" title="@string/m_minus_screen_app"
+            summary="@string/m_minus_screen_sum"
+            entries="@string/m_minus_screen_entries" entryValues="0|1|2" defaultValue="0" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_soft_glass">
+        <Preference title="@string/m_home_screen_glass" summary="@string/m_soft_glass_of_widgets_sum"
+            page="prefs_glass" args="prefix=kashi_glass_home_;name=home" action="glass_state" prefix="kashi_glass_home_" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_home_backup">
+        <Preference action="home_export" title="@string/m_home_export" summary="@string/m_home_export_sum" />
+        <Preference action="home_import" title="@string/m_home_import" summary="@string/m_home_import_sum" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

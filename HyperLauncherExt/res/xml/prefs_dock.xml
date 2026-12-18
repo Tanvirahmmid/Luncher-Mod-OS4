@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen title="@string/m_dock" summary="@string/m_dock_page_sum">
+
+    <PreferenceCategory title="@string/m_dock">
+        <SwitchPreference key="kashi_dock_enable" title="@string/m_add_a_dock_to"
+            summary="@string/m_launcher_drawn_background_behind_sum" defaultValue="false" />
+        <SwitchPreference controls="kashi_dock_icon_offset" title="@string/m_dock_icon_vertical_offset"
+            summary="@string/m_negative_moves_the_icons_sum" />
+        <SeekBarPreference key="kashi_dock_icon_offset" title="@string/m_icon_offset" min="-60" max="30" defaultValue="0"
+            zeroAs="1" unit=" dp" format="signed" dependency="@kashi_dock_icon_offset" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_dock_background" dependency="kashi_dock_enable">
+        <DropDownPreference key="kashi_dock_style" title="@string/m_background_material"
+            entries="@string/m_system_default_soft_glass_list" entryValues="0|1|2" defaultValue="1" />
+        <SeekBarPreference key="kashi_dock_padding" title="@string/m_horizontal_margin" min="0" max="150" defaultValue="25" unit=" dp" />
+        <SeekBarPreference key="kashi_dock_radius" title="@string/m_corner_radius" min="0" max="60" defaultValue="30" unit=" dp" />
+        <SeekBarPreference key="kashi_dock_height" title="@string/m_height" min="-40" max="150" defaultValue="0" unit=" dp" format="signed" />
+        <SeekBarPreference key="kashi_indicator_offset" title="@string/m_space_below_search_capsule" min="-40" max="80" defaultValue="0" unit=" dp" format="signed"
+            summary="@string/m_lifts_the_search_capsule_sum" />
+        <SeekBarPreference key="kashi_grid_gap" title="@string/m_space_above_search_capsule" min="0" max="80" defaultValue="0" unit=" dp"
+            summary="@string/m_ends_the_icon_grid_sum" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_soft_glass">
+        <Preference title="@string/m_dock_glass" summary="@string/m_dock_background_when_its_sum"
+            page="prefs_glass" args="prefix=kashi_glass_dock_;name=dock" action="glass_state" prefix="kashi_glass_dock_" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

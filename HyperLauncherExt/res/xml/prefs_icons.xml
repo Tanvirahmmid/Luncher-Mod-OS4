@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen title="@string/m_icons" summary="@string/m_icons_page_sum">
+
+    <PreferenceCategory title="@string/m_icons">
+        <Preference title="@string/m_icon_size_and_style" summary="@string/m_the_launcher_s_own_sum"
+            component="com.miui.home/com.miui.home.settings.IconCustomizeActivity" />
+        <SwitchPreference controls="kashi_icon_bigger" title="@string/m_icons_larger_than_the"
+            summary="@string/m_enlarges_home_screen_and_sum" />
+        <SeekBarPreference key="kashi_icon_bigger" title="@string/m_extra_size" min="0" max="15" defaultValue="0"
+            zeroAs="10" unit="%" format="signed" dependency="@kashi_icon_bigger" />
+        <SwitchPreference key="kashi_icon_effect" title="@string/m_icon_highlight_on_all"
+            summary="@string/m_give_third_party_icons_sum" defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_icon_pack">
+        <Preference action="icon_pack" title="@string/m_icon_pack" summary="@string/m_apply_an_installed_icon_sum" requires="theme" />
+        <Preference action="icon_shape" title="@string/m_icon_shape" summary="@string/m_icon_shape_sum" requires="theme" />
+        <Preference action="icon_per_app" title="@string/m_icon_per_app" summary="@string/m_icon_per_app_sum" requires="theme" />
+        <Preference action="icon_pack_refresh" title="@string/m_refresh_icon_pack" summary="@string/m_rebuild_the_applied_pack_sum" requires="theme" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

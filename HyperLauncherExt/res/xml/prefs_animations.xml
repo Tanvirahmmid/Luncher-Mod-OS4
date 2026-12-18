@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen title="@string/m_animations" summary="@string/m_animations_page_sum">
+
+    <PreferenceCategory title="@string/m_anim_launch">
+        <SwitchPreference key="kashi_anim_enable" title="@string/m_anim_enable"
+            summary="@string/m_anim_enable_sum" defaultValue="false" />
+        <Preference action="anim_preview" title="@string/m_anim_preview"
+            summary="@string/m_anim_preview_sum" />
+        <Preference action="anim_preset" title="@string/m_anim_preset"
+            summary="@string/m_anim_preset_sum" dependency="kashi_anim_enable" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_anim_spring" dependency="kashi_anim_enable">
+        <SwitchPreference key="kashi_anim_sys_spring" title="@string/m_anim_sys_spring"
+            summary="@string/m_anim_sys_spring_sum" defaultValue="false" />
+        <SeekBarPreference key="kashi_anim_bounce" title="@string/m_anim_bounce"
+            min="0" max="100" defaultValue="35" unit="%" />
+        <SeekBarPreference key="kashi_anim_speed" title="@string/m_anim_speed"
+            min="50" max="200" defaultValue="100" unit="%" />
+        <SeekBarPreference key="kashi_anim_damping" title="@string/m_anim_damping"
+            min="40" max="140" defaultValue="82" unit="%" />
+        <SeekBarPreference key="kashi_anim_response" title="@string/m_anim_response"
+            min="140" max="800" defaultValue="260" unit=" ms" />
+        <SeekBarPreference key="kashi_anim_velocity" title="@string/m_anim_velocity"
+            min="50" max="220" defaultValue="135" unit="%" />
+        <SeekBarPreference key="kashi_anim_max_dur" title="@string/m_anim_max_dur"
+            min="180" max="900" defaultValue="460" unit=" ms" />
+    </PreferenceCategory>
+
+    <PreferenceCategory title="@string/m_anim_tilt" dependency="kashi_anim_enable">
+        <SwitchPreference key="kashi_anim_tilt_on" title="@string/m_anim_tilt_on"
+            summary="@string/m_anim_tilt_on_sum" defaultValue="true" />
+        <SeekBarPreference key="kashi_anim_tilt_deg" title="@string/m_anim_tilt_deg"
+            min="0" max="20" defaultValue="6" unit="°" dependency="kashi_anim_tilt_on" />
+        <SeekBarPreference key="kashi_anim_tilt_power" title="@string/m_anim_tilt_power"
+            min="30" max="150" defaultValue="78" unit="%" dependency="kashi_anim_tilt_on" />
+        <SeekBarPreference key="kashi_anim_corner_scale" title="@string/m_anim_corner_scale"
+            min="80" max="160" defaultValue="120" unit="%" />
+    </PreferenceCategory>
+
+    <Preference action="anim_reset" title="@string/g_reset_parameters"
+        summary="@string/g_back_to_the_system_sum" />
+
+</PreferenceScreen>

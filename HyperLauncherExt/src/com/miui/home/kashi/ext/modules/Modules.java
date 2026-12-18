@@ -18,12 +18,17 @@ public final class Modules {
         ACTIONS.put("search_app", new SearchModule());
         ACTIONS.put("icon_pack", new IconPackModule());
         ACTIONS.put("icon_pack_refresh", IconPackModule.REFRESH);
+        ACTIONS.put("icon_shape", IconPackModule.SHAPE);
+        ACTIONS.put("icon_per_app", IconPackModule.PER_APP);
         ACTIONS.put("glass_state", GlassModule.STATE);
         ACTIONS.put("glass_export", GlassModule.EXPORT);
         ACTIONS.put("glass_import", GlassModule.IMPORT);
         ACTIONS.put("glass_reset", GlassModule.RESET);
         ACTIONS.put("home_export", HomeBackupModule.EXPORT);
         ACTIONS.put("home_import", HomeBackupModule.IMPORT);
+        ACTIONS.put("anim_preview", AnimationModule.PREVIEW);
+        ACTIONS.put("anim_preset", AnimationModule.PRESET);
+        ACTIONS.put("anim_reset", AnimationModule.RESET);
         ACTIONS.put("diagnostics", new AboutModule.Diagnostics());
         ACTIONS.put("version", new AboutModule.Version());
     }
