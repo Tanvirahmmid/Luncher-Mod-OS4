@@ -1,33 +1,40 @@
-# Luncher-Mod-OS4 — Release `QP1.0.9`
+# Luncher-Mod-OS4 (`QP1.0.9`)
 
-> **HyperOS 4 Rust/Flutter Launcher Mod & Monet `Launcher Setting` App**
->
-> Maintained by **ELECTRO** ([@Tanvirahmmid](https://github.com/Tanvirahmmid)) · Base mod by **🅺🅰🆂🅷🅸** ([@kakashi1v1](https://t.me/kakashi1v1)) · Dock, Glass & `SFAnimation` hooks from **HyperChanger** ([ColdP](https://github.com/ColdP/HyperChanger))
+A modded **HyperOS 4 Rust/Flutter system launcher** (`com.miui.home`) paired with **Launcher Setting** — a Material You / Monet settings app for customizing your launcher live. Delivered as a Magisk / KernelSU / APatch module.
 
 ---
 
-## Highlights in `QP1.0.9`
+## Features
 
-### Monet UI/UX Redesign (`Launcher Setting`)
-- **Renamed** `HyperLauncherExt` → **Launcher Setting** with a redesigned adaptive app icon (including monochrome themed-icon support).
-- **Dynamic Monet System Colors**: Automatically adapts to your Android 12+ wallpaper palette (`system_neutral*` / `system_accent*`) in both Light and Dark mode.
-- **Modern Material 3 Controls**: `22 dp` rounded cards, collapsible/expandable section headers (expanded by default), redesigned Material 3 pill switches, and pill sliders with touch-slop scroll protection.
-- **Organized Navigation**: Split into clean category pages with Monet squircle badges — **Dock**, **Home screen**, **Icons**, **Recents**, **Animations**, and **Performance**.
-- **Clean About & Credits**: Streamlined About section (`Luncher-Mod-OS4`, `ELECTRO`, GitHub repo link) and Credits (`🅺🅰🆂🅷🅸` & `HyperChanger`).
+### Monet Launcher Setting App
+- **Material You / Monet UI**: Dynamically adapts to your system wallpaper colors in Light & Dark mode, with collapsible sections and smooth Material 3 switches & sliders.
+- **Organized Pages**: Cleanly grouped into **Dock**, **Home screen**, **Icons**, **Recents**, **Animations**, and **Performance**.
 
-### Animations (`libgui.so` `SFAnimation` + 3D Tilt)
-- Ported HyperChanger's native `libgui.so` `SurfaceComposerClient::Transaction::startSFAnimation` & `setSurfaceRotation` hook into `libkashidock.so` (`arm64_hook.c` + `home_launch_tilt.cpp`).
-- **iOS & Custom Presets**: Includes **iOS 26 Fast & Dynamic**, **iOS Dynamic Spring**, **iOS Soft Jelly**, **Snappy**, **Silky**, and **System default**.
-- **Active Preset Tracking & Save Custom Preset**: Displays the active preset name (or `Custom` when tweaked) and lets you save/reuse your own named presets.
-- **Bounciness & Speed Sliders**: Direct `0%–100%` Bounciness and `50%–200%` Animation speed controls.
-- **Live Curve Preview**: Always-accessible **Spring curve preview** reflecting your current spring, bounce, speed, 3D tilt, and corner scale settings.
-- **Top-Edge Anti-Clipping**: Smooth `top_clear` fade prevents 3D tilt from pulling app windows below the top bezel on open.
+### Animations
+- **Custom App Open & Close Physics**: Hardware-accelerated 120 Hz spring curves via `libgui.so` (`SFAnimation` + 3D perspective tilt).
+- **Built-in Presets**: **iOS 26 Fast & Dynamic**, **iOS Dynamic Spring**, **iOS Soft Jelly**, **Snappy**, **Silky**, and **System default**.
+- **Custom Presets & Live Preview**: Save your own named presets, view the active preset, and preview the spring curve, bounciness, speed, 3D tilt, and corner scale live.
+- **Fine-Grained Controls**: Bounciness (`0%–100%`), Animation speed (`50%–200%`), damping, response time, velocity boost, max duration, 3D tilt angle & curve power, and corner radius scale.
 
-### Icons & Home Screen
-- **Icon Shape Masking**: Choose **System**, **Circle**, **Squircle**, **Rounded square**, **Teardrop**, or **Hexagon**.
-- **Per-App Icons**: Searchable app & icon-pack pickers (showing effective applied icons, loaded asynchronously) plus custom image file support.
-- **App Vault Default**: `-1 screen` now defaults to **App Vault** out of the box so widgets work immediately after flashing.
-- **Recents Cleanup**: Removed non-working `Hide app titles` option on `8.01.02.9258`.
+### Dock & Soft Glass
+- **Native Dock Background**: System default, Soft glass, or Advanced material with customizable corner radius, horizontal margin, height, and dock icon vertical offset.
+- **Search Capsule Spacing**: Adjust space above and below the search capsule and page dots.
+- **Full Soft Glass Tuning**: Independent tuning for **Home screen** and **Dock** (blur, luminance, saturation, brightness, opacity, refraction, thickness, edge, highlight, darken) with JSON preset export/import.
+
+### Icons
+- **Icon Packs**: Apply any installed ADW / Nova icon pack through the theme engine.
+- **Icon Shapes**: Mask icons into **System**, **Circle**, **Squircle**, **Rounded square**, **Teardrop**, or **Hexagon**.
+- **Per-App Icons**: Searchable picker to set custom icons per app from any installed icon pack or an image file.
+- **Extra Size & Highlight**: Enlarge icons beyond the stock slider limit and enable HyperOS icon highlight on third-party icons.
+
+### Home Screen, Search & Widgets
+- **-1 Screen**: Choose **App Vault** (default), **Google Discover**, or **Stock (ROM)** on any ROM.
+- **Custom Search & Voice App**: Redirect the search bar, mic icon, pull-down, and swipe-up gestures to your preferred search/AI app.
+- **Widgets & Apps**: Free widget resizing down to 1×1, MIUI / Global App Vault widget picker selection, hide any app, APK sharing from long-press menu, and home layout backup/restore.
+
+### Recents & Performance
+- **Recents**: Background blur strength (`0%–300%`), hide clear-all button, hide status bar, and custom card corner radius.
+- **Performance**: Unlock full high-end animations on every device and toggle app drawer blur.
 
 ---
 
@@ -35,4 +42,13 @@
 
 1. Download `HyperOS4_RustLauncherMod_custom.zip` from the release assets.
 2. Flash it in **Magisk / KernelSU / APatch** and **reboot**.
-3. Open **Launcher Setting**, grant root if prompted, customize your settings, and tap the **Restart launcher** button at the top-right.
+3. Open **Launcher Setting**, grant root if prompted, customize your settings, and tap **Restart launcher** at the top-right.
+
+---
+
+## Credits
+
+- **ELECTRO** ([@Tanvirahmmid](https://github.com/Tanvirahmmid))
+- **🅺🅰🆂🅷🅸** ([@kakashi1v1](https://t.me/kakashi1v1))
+- **HyperChanger** by **ColdP** ([GitHub](https://github.com/ColdP/HyperChanger))
+- **Dynamic Installer** by **@BlassGO**
